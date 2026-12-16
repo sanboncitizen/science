@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>우주 팽창과 우주 탐사 - 인터랙티브 과학 교실</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Pretendard & Noto Sans KR 폰트 -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <!-- FontAwesome 아이콘 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background: radial-gradient(ellipse at bottom, #1B2735 0%, #090A0F 100%);
+            color: #F8FAFC;
+            overflow-x: hidden;
+            user-select: none;
+        }
+
+        /* 반짝이는 별 배경 애니메이션 */
+        .stars-bg {
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, #ffffff, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 40px 70px, #e0f2fe, rgba(0,0,0,0)),
+                radial-gradient(1.5px 1.5px at 90px 40px, #fef08a, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 160px 120px, #ffffff, rgba(0,0,0,0)),
+                radial-gradient(1.5px 1.5px at 230px 80px, #bae6fd, rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 250px 250px;
+            animation: twinkle 8s infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.5; }
+            100% { opacity: 0.95; }
+        }
+
+        /* 둥둥 떠다니는 애니메이션 */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+        .animate-float {
+            animation: float 4s ease-in-out infinite;
+        }
+
+        /* 슬라이드 전환 효과 */
+        .slide-enter {
+            animation: slideFadeIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes slideFadeIn {
+            from { opacity: 0; transform: translateY(15px) scale(0.99); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* 커스텀 스크롤바 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.5);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, 0.8);
+        }
+
+        /* 레인지 슬라이더 스타일 */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 28px;
+            width: 28px;
+            border-radius: 50%;
+            background: #38BDF8;
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.8);
+            cursor: pointer;
+            margin-top: -10px;
+            transition: transform 0.15s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 10px;
+            cursor: pointer;
+            background: linear-gradient(90deg, #3B82F6, #8B5CF6, #EC4899);
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col stars-bg">
+
+    <!-- 상단 내비게이션 헤더 -->
+    <header class="sticky top-0 z-40 bg-slate-900/85 backdrop-blur-md border-b border-indigo-500/30 px-4 py-3 shadow-lg">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+            <!-- 좌측 타이틀 & 목차 버튼 -->
+            <div class="flex items-center gap-3">
+                <button onclick="toggleTocModal()" class="flex items-center gap-2 bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-400/40 text-indigo-200 px-3 py-2 rounded-xl transition active:scale-95 text-sm font-semibold">
+                    <i class="fa-solid fa-bars"></i>
+                    <span class="hidden sm:inline">학습 목차</span>
+                </button>
+                <div class="flex items-center gap-2">
+                    <span class="text-xl sm:text-2xl">🚀</span>
+                    <h1 class="font-bold text-base sm:text-lg tracking-tight bg-gradient-to-r from-sky-300 via-indigo-200 to-purple-300 bg-clip-text text-transparent">
+                        VIII. 별과 우주 - 우주 팽창과 우주 탐사
+                    </h1>
+                </div>
+            </div>
+
+            <!-- 우측 현재 페이지 인디케이터 -->
+            <div class="flex items-center gap-3">
+                <div class="hidden md:flex items-center gap-1" id="header-dots">
+                    <!-- JS로 10개 도트 생성 -->
+                </div>
+                <span id="page-badge" class="bg-slate-800 border border-slate-600 text-sky-300 font-bold px-3.5 py-1.5 rounded-full text-sm shadow-inner">
+                    1 / 10
+                </span>
+            </div>
+        </div>
+        <!-- 상단 진행바 -->
+        <div class="w-full bg-slate-800 h-1.5 mt-2.5 rounded-full overflow-hidden max-w-6xl mx-auto">
+            <div id="progress-bar" class="bg-gradient-to-r from-sky-400 via-indigo-500 to-pink-500 h-full transition-all duration-300" style="width: 10%;"></div>
+        </div>
+    </header>
+
+    <!-- 메인 슬라이드 컨테이너 -->
+    <main class="flex-1 flex items-center justify-center p-4 sm:p-6">
+        <div id="slide-container" class="w-full max-w-6xl bg-slate-900/75 backdrop-blur-xl border border-indigo-400/25 rounded-3xl shadow-2xl p-5 sm:p-8 min-h-[540px] flex flex-col justify-between relative overflow-hidden">
+            <!-- 동적 슬라이드 콘텐츠 영역 -->
+            <div id="slide-content" class="flex-1 flex flex-col justify-center"></div>
+        </div>
+    </main>
+
+    <!-- 하단 이전 / 다음 컨트롤 바 -->
+    <footer class="sticky bottom-0 z-40 bg-slate-950/90 backdrop-blur-md border-t border-slate-800 px-4 py-3">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <button id="btn-prev" onclick="changeSlide(-1)" class="flex items-center gap-2 px-5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 disabled:opacity-35 disabled:pointer-events-none text-white font-bold transition active:scale-95 border border-slate-700">
+                <i class="fa-solid fa-chevron-left"></i>
+                <span>이전 장</span>
+            </button>
+
+            <div class="text-center">
+                <p id="footer-subtitle" class="text-xs sm:text-sm text-indigo-300 font-medium">1장. 도입 - 미래의 우주 변화 생각하기</p>
+            </div>
+
+            <button id="btn-next" onclick="changeSlide(1)" class="flex items-center gap-2 px-5 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-500 hover:to-sky-500 disabled:opacity-35 disabled:pointer-events-none text-white font-bold transition active:scale-95 shadow-lg shadow-indigo-500/30">
+                <span>다음 장</span>
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        </div>
+    </footer>
+
+    <!-- 전체 목차 모달 -->
+    <div id="toc-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-indigo-400/40 rounded-3xl max-w-2xl w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-4">
+                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-map-location-dot text-sky-400"></i>
+                    단원 전체 학습 목차 (총 10장)
+                </h2>
+                <button onclick="toggleTocModal()" class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="toc-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[65vh] overflow-y-auto pr-1">
+                <!-- JS로 목차 생성 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 토스트 메시지 박스 (alert 대신 사용) -->
+    <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-indigo-600 text-white px-5 py-3 rounded-2xl shadow-xl font-semibold text-sm hidden items-center gap-2 border border-indigo-300/40">
+        <i class="fa-solid fa-circle-info"></i>
+        <span id="toast-text">알림 메시지</span>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 전역 상태 및 10장 커리큘럼 데이터 정의
+        // ==========================================
+        let currentSlide = 0; // 0 ~ 9 (총 10장)
+
+        // 풍선 시뮬레이터 상태 (3장용)
+        let balloonScale = 1.0; // 1.0 ~ 2.4배
+        let showRuler = true;
+        let showGalaxyLabels = true;
+        let revealedAnalogies = { surface: false, sticker: false };
+
+        // 4장 오개념 OX 상태
+        let oxAnswered = null;
+
+        // 5장 빅뱅 시간 & 비유 모형 상태
+        let bigBangStep = 2; // 0: 빅뱅 직후, 1: 초기 우주, 2: 현재 우주
+        let selectedAnalogy = 'raisin';
+
+        // 7장 탐사 사례 & 일상 기술 상태
+        let selectedMission = 'hubble';
+        let revealedTech = { water: false, foam: false, gps: false };
+
+        // 8장 우리나라 우주 탐사 연표 상태
+        let selectedYearIdx = 0;
+
+        // 9장 나만의 우주 탐사 계획서 상태
+        let planMethod = '무인 우주 탐사선';
+        let planTarget = '';
+        let planTech = '';
+        let planSaved = false;
+
+        // 10장 스스로 확인하기 퀴즈 상태
+        let quizAnswers = [null, null, null, null];
+        let quizSubmitted = false;
+
+        const slideMeta = [
+            { title: "1장 [도입] 미래에 우주는 어떻게 변할까?", badge: "도입 • 탐구 질문" },
+            { title: "2장 [개념 1] 외부 은하와 우주의 팽창 발견", badge: "개념 1 • 허블의 관측" },
+            { title: "3장 [탐구 실험] 풍선 팽창 우주 시뮬레이터", badge: "핵심 실험 • 직접 조작" },
+            { title: "4장 [개념 2] 오개념 바로잡기: 은하도 커질까?", badge: "개념 2 • 중력과 우주 팽창" },
+            { title: "5장 [개념 3] 대폭발(빅뱅) 우주론과 창의 비유", badge: "개념 3 • 빅뱅 우주론" },
+            { title: "6장 [개념 4] 우주 탐사의 시작과 달 탐사 성과", badge: "개념 4 • 아폴로 11호" },
+            { title: "7장 [탐구] 인류의 우주 탐사와 일상 속 우주 기술", badge: "탐구 • 첨단 과학기술" },
+            { title: "8장 [개념 5] 자랑스러운 우리나라의 우주 탐사", badge: "개념 5 • 누리호와 다누리" },
+            { title: "9장 [창의 탐구] 나만의 우주 탐사 계획 & 우주 쓰레기", badge: "창의 탐구 • 토의와 설계" },
+            { title: "10장 [마무리] 스스로 확인하기 퀴즈 & 핵심 정리", badge: "마무리 • 확인 문제" }
+        ];
+
+        // ==========================================
+        // 2. 유틸리티 함수 (토스트 알림, 모달, 페이지 이동)
+        // ==========================================
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            const text = document.getElementById('toast-text');
+            text.textContent = msg;
+            box.classList.remove('hidden');
+            box.classList.add('flex');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+                box.classList.remove('flex');
+            }, 2600);
+        }
+
+        function toggleTocModal() {
+            const modal = document.getElementById('toc-modal');
+            if (modal.classList.contains('hidden')) {
+                renderToc();
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function renderToc() {
+            const list = document.getElementById('toc-list');
+            list.innerHTML = slideMeta.map((item, idx) => `
+                <button onclick="goToSlide(${idx}); toggleTocModal();" 
+                    class="text-left p-3.5 rounded-2xl border transition flex items-center justify-between gap-2 ${
+                        idx === currentSlide 
+                        ? 'bg-indigo-600/40 border-sky-400 text-white shadow-md' 
+                        : 'bg-slate-800/70 border-slate-700/70 text-slate-300 hover:bg-slate-800'
+                    }">
+                    <div>
+                        <span class="text-xs font-bold text-sky-400 block">${item.badge}</span>
+                        <span class="text-sm font-semibold">${item.title}</span>
+                    </div>
+                    <span class="text-xs bg-slate-900 px-2.5 py-1 rounded-full text-slate-400">${idx + 1}</span>
+                </button>
+            `).join('');
+        }
+
+        function changeSlide(delta) {
+            const next = currentSlide + delta;
+            if (next >= 0 && next < slideMeta.length) {
+                currentSlide = next;
+                renderApp();
+            }
+        }
+
+        function goToSlide(idx) {
+            currentSlide = idx;
+            renderApp();
+        }
+
+        // 키보드 화살표 지원 (입력창 포커스 제외)
+        document.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            if (e.key === 'ArrowRight') changeSlide(1);
+            if (e.key === 'ArrowLeft') changeSlide(-1);
+        });
+
+        // ==========================================
+        // 3. 각 슬라이드별 상세 렌더링 함수 (1장 ~ 10장)
+        // ==========================================
+
+        // [1장] 도입: 미래에 우주는 어떻게 변할까?
+        function renderSlide1() {
+            return `
+            <div class="slide-enter space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="px-3.5 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs font-bold">
+                        1장 / 10장 • 단원 도입
+                    </span>
+                    <span class="text-xs text-slate-400">교과서 284쪽 • 우주 팽창</span>
+                </div>
+
+                <div class="text-center space-y-2">
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+                        미래에 우주는 어떻게 변할까?
+                    </h2>
+                    <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto">
+                        제임스 웹 우주 망원경이 바라본 깊고 넓은 우주! 망원경이 왜 이런 말을 했을까요?
+                    </p>
+                </div>
+
+                <!-- 제임스 웹 망원경 일러스트 & 우주 공간 시각화 -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center bg-slate-950/60 border border-indigo-500/30 rounded-3xl p-5 sm:p-7">
+                    <!-- 좌측: 제임스 웹 우주 망원경 SVG & 말풍선 -->
+                    <div class="lg:col-span-5 flex flex-col items-center text-center space-y-4">
+                        <div class="relative bg-white text-slate-900 font-extrabold px-5 py-3.5 rounded-2xl shadow-xl border-2 border-amber-400 text-base sm:text-lg">
+                            "지금 보이는 모습은 <span class="text-indigo-600 underline decoration-wavy">처음이자 마지막</span>이야!"
+                            <div class="w-4 h-4 bg-white border-r-2 border-b-2 border-amber-400 rotate-45 absolute -bottom-2 left-1/2 -translate-x-1/2"></div>
+                        </div>
+
+                        <!-- 제임스 웹 육각형 금빛 거울 SVG -->
+                        <div class="animate-float py-2">
+                            <svg width="180" height="150" viewBox="0 0 200 170" class="drop-shadow-[0_0_20px_rgba(251,191,36,0.4)]">
+                                <!-- 보라색 방열판 -->
+                                <polygon points="20,130 180,130 160,155 40,155" fill="#7C3AED" stroke="#C4B5FD" stroke-width="2"/>
+                                <polygon points="30,120 170,120 180,130 20,130" fill="#6D28D9" stroke="#DDD6FE" stroke-width="1.5"/>
+                                <!-- 육각형 금색 주경 -->
+                                <g transform="translate(100,68)">
+                                    <polygon points="0,-18 16,-9 16,9 0,18 -16,9 -16,-9" fill="#FBBF24" stroke="#92400E" stroke-width="2"/>
+                                    <polygon points="0,-52 16,-43 16,-25 0,-16 -16,-25 -16,-43" fill="#F59E0B" stroke="#92400E" stroke-width="2"/>
+                                    <polygon points="0,16 16,25 16,43 0,52 -16,43 -16,25" fill="#F59E0B" stroke="#92400E" stroke-width="2"/>
+                                    <polygon points="-30,-35 -14,-26 -14,-8 -30,1 -46,-8 -46,-26" fill="#FBBF24" stroke="#92400E" stroke-width="2"/>
+                                    <polygon points="30,-35 46,-26 46,-8 30,1 14,-8 14,-26" fill="#FBBF24" stroke="#92400E" stroke-width="2"/>
+                                    <polygon points="-30,1 -14,10 -14,28 -30,37 -46,28 -46,10" fill="#F59E0B" stroke="#92400E" stroke-width="2"/>
+                                    <polygon points="30,1 46,10 46,28 30,37 14,28 14,10" fill="#F59E0B" stroke="#92400E" stroke-width="2"/>
+                                    <!-- 귀여운 눈 -->
+                                    <circle cx="-8" cy="-4" r="5" fill="white" stroke="#1E293B" stroke-width="1.5"/>
+                                    <circle cx="-7" cy="-4" r="2" fill="#0F172A"/>
+                                    <circle cx="8" cy="-4" r="5" fill="white" stroke="#1E293B" stroke-width="1.5"/>
+                                    <circle cx="9" cy="-4" r="2" fill="#0F172A"/>
+                                </g>
+                                <!-- 지지대 -->
+                                <line x1="100" y1="16" x2="155" y2="55" stroke="#E2E8F0" stroke-width="3"/>
+                                <line x1="65" y1="100" x2="155" y2="55" stroke="#E2E8F0" stroke-width="3"/>
+                                <circle cx="155" cy="55" r="5" fill="#38BDF8"/>
+                            </svg>
+                        </div>
+                        <p class="text-xs text-amber-300 font-semibold">제임스 웹 우주 망원경 (JWST)</p>
+                    </div>
+
+                    <!-- 우측: 생각 열기 인터랙티브 카드 -->
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="bg-indigo-950/60 border border-indigo-400/30 rounded-2xl p-5 space-y-3">
+                            <h3 class="font-bold text-lg text-sky-300 flex items-center gap-2">
+                                <i class="fa-solid fa-lightbulb text-amber-400"></i>
+                                생각해 보기: 왜 처음이자 마지막 모습일까?
+                            </h3>
+                            <p class="text-sm text-slate-200 leading-relaxed">
+                                밤하늘을 수놓은 수많은 은하들이 지금처럼 가깝게 보이는 순간은 다시 오지 않습니다. 아래 버튼을 눌러 <b>예시 답안</b>을 확인해 보세요!
+                            </p>
+                            <button onclick="document.getElementById('intro-answer').classList.toggle('hidden')" 
+                                class="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition shadow-lg flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-eye"></i>
+                                <span>[예시 답안] 확인하기 (클릭)</span>
+                            </button>
+                            <div id="intro-answer" class="hidden bg-slate-900/90 border border-amber-400/50 rounded-xl p-4 text-sm text-amber-100 leading-relaxed">
+                                💡 <b>예시 답안:</b> 우주 공간이 계속 팽창하면 먼 미래에는 우주의 은하들이 우리은하로부터 너무 멀어져서 더 이상 볼 수 없게 될 것이기 때문입니다!
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 text-center">
+                            <div class="bg-slate-800/70 p-3.5 rounded-2xl border border-slate-700">
+                                <div class="text-2xl mb-1">🎯</div>
+                                <div class="text-xs text-slate-400">오늘의 학습 목표 1</div>
+                                <div class="text-xs sm:text-sm font-bold text-white mt-0.5">풍선 모형으로 우주 팽창 설명하기</div>
+                            </div>
+                            <div class="bg-slate-800/70 p-3.5 rounded-2xl border border-slate-700">
+                                <div class="text-2xl mb-1">🛰️</div>
+                                <div class="text-xs text-slate-400">오늘의 학습 목표 2</div>
+                                <div class="text-xs sm:text-sm font-bold text-white mt-0.5">우주 탐사의 의의와 계획 세우기</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        // [2장] 개념 1: 외부 은하와 우주의 팽창 발견
+        function renderSlide2() {
+            return `
+            <div class="slide-enter space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="px-3.5 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/40 text-indigo-300 text-xs font-bold">
+                        2장 / 10장 • 개념 1: 외부 은하
+                    </span>
+                    <span class="text-xs text-slate-400">교과서 284쪽 • 허블의 발견</span>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+                        우주가 팽창하고 있음을 어떻게 알 수 있을까?
+                    </h2>
+                    <p class="text-slate-300 text-sm sm:text-base mt-1">
+                        천문학자 <b>에드윈 허블(Hubble, E. P.)</b>은 망원경 관측을 통해 놀라운 사실을 밝혀냈습니다.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- 카드 1: 외부 은하의 정의 -->
+                    <div class="bg-slate-800/70 border border-sky-500/30 rounded-3xl p-5 space-y-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-sky-500/20 flex items-center justify-center text-2xl">🌌</div>
+                            <div>
+                                <span class="text-xs text-sky-400 font-bold">핵심 용어</span>
+                                <h3 class="text-xl font-bold text-white">외부 은하란?</h3>
+                            </div>
+                        </div>
+                        <p class="text-sm sm:text-base text-slate-200 leading-relaxed">
+                            과거에는 우주에 우리은하만 있다고 생각했지만, 허블은 <b>안드로메다은하</b>가 우리은하 밖에 있음을 처음으로 밝혀냈습니다.
+                        </p>
+                        <div class="bg-sky-950/60 border border-sky-400/30 rounded-2xl p-4 text-sm text-sky-200">
+                            📌 <b>외부 은하:</b> 우주에 우리은하 외에도 존재하는 수많은 다른 은하들
+                        </div>
+                    </div>
+
+                    <!-- 카드 2: 허블의 관측 결과 -->
+                    <div class="bg-slate-800/70 border border-purple-500/30 rounded-3xl p-5 space-y-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-2xl bg-purple-500/20 flex items-center justify-center text-2xl">🔭</div>
+                            <div>
+                                <span class="text-xs text-purple-400 font-bold">관측 결과</span>
+                                <h3 class="text-xl font-bold text-white">서로 멀어지는 은하들</h3>
+                            </div>
+                        </div>
+                        <p class="text-sm sm:text-base text-slate-200 leading-relaxed">
+                            허블이 수많은 외부 은하의 빛을 관측한 결과, <b>대부분의 외부 은하들이 서로 멀어지고 있다</b>는 사실을 알아냈습니다.
+                        </p>
+                        <div class="bg-purple-950/60 border border-purple-400/30 rounded-2xl p-4 text-sm text-purple-200">
+                            🚀 이는 곧 <b>우주 공간 자체가 팽창</b>하고 있다는 결정적인 증거입니다!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 예외 도움말 배너 (안드로메다은하) -->
+                <div class="bg-amber-500/15 border border-amber-400/40 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                    <span class="px-3 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-xs shrink-0">도움말 • 예외 사례</span>
+                    <p class="text-xs sm:text-sm text-amber-100 leading-relaxed">
+                        <b>안드로메다은하:</b> 대부분의 외부 은하들은 우리은하로부터 멀어지고 있지만, 우리은하와 매우 가까이 있는 <b>안드로메다은하</b>는 서로의 중력 때문에 우리은하와 <b>가까워지고</b> 있습니다!
+                    </p>
+                </div>
+            </div>`;
+        }
+
+        // [3장] 핵심 탐구 활동: 풍선 팽창으로 우주 팽창 설명하기 (인터랙티브 시뮬레이터)
+        function renderSlide3() {
+            // 풍선 반지름 및 은하 좌표 계산
+            const baseRadius = 115;
+            const currentRadius = Math.round(baseRadius * balloonScale);
+            
+            // 은하들의 상대 각도/위치 비율 (풍선이 커져도 표면 비율 위치는 유지되고, 점의 크기는 고정!)
+            const galaxies = [
+                { id: '①', name: '은하 ① (우리은하)', xPct: -0.42, yPct: -0.25, color: '#38BDF8' },
+                { id: '②', name: '은하 ② (가까운 은하)', xPct: 0.08, yPct: -0.10, color: '#FACC15' },
+                { id: '③', name: '은하 ③ (먼 은하)', xPct: 0.52, yPct: 0.28, color: '#F472B6' },
+                { id: '④', name: '외부 은하 A', xPct: -0.35, yPct: 0.42, color: '#A78BFA' },
+                { id: '⑤', name: '외부 은하 B', xPct: 0.35, yPct: -0.45, color: '#34D399' }
+            ];
+
+            // 픽셀 거리 -> cm 환산 (초기 상태 1.0배일 때 ①-②: 3.2cm, ②-③: 4.1cm, ①-③: 7.3cm 정도)
+            const g1 = galaxies[0], g2 = galaxies[1], g3 = galaxies[2];
+            const dist12 = (Math.hypot((g2.xPct - g1.xPct), (g2.yPct - g1.yPct)) * 6.2 * balloonScale).toFixed(1);
+            const dist23 = (Math.hypot((g3.xPct - g2.xPct), (g3.yPct - g2.yPct)) * 6.2 * balloonScale).toFixed(1);
+            const dist13 = (Math.hypot((g3.xPct - g1.xPct), (g3.yPct - g1.yPct)) * 6.2 * balloonScale).toFixed(1);
+
+            return `
+            <div class="slide-enter space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="px-3.5 py-1 rounded-full bg-pink-500/20 border border-pink-400/50 text-pink-300 text-xs font-bold">
+                        3장 / 10장 • 해 보기 실험 (직접 조작해 보세요!)
+                    </span>
+                    <span class="text-xs text-slate-400">교과서 285쪽 • 풍선 팽창으로 우주 팽창 설명하기</span>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white">
+                            🎈 풍선 팽창 우주 시뮬레이터
+                        </h2>
+                        <p class="text-xs sm:text-sm text-slate-300">
+                            펌프 버튼이나 슬라이더로 풍선에 바람을 넣어 보며 <b>붙임딱지(은하) 사이의 거리</b>와 <b>크기</b>를 관찰하세요!
+                        </p>
+                    </div>
+                    <!-- 토글 옵션 -->
+                    <div class="flex items-center gap-2">
+                        <button onclick="showRuler = !showRuler; renderApp();" 
+                            class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${showRuler ? 'bg-amber-500/20 border-amber-400 text-amber-300' : 'bg-slate-800 border-slate-600 text-slate-400'}">
+                            📏 줄자 거리 ${showRuler ? 'ON' : 'OFF'}
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 시뮬레이터 메인 영역 -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                    <!-- 좌측 7칸: 풍선 캔버스 무대 -->
+                    <div class="lg:col-span-7 bg-slate-950/80 border border-indigo-500/30 rounded-3xl p-4 flex flex-col items-center justify-between min-h-[340px] relative overflow-hidden">
+                        <div class="w-full flex justify-between items-center text-xs text-slate-400 z-10">
+                            <span>팽창 배율: <b class="text-sky-300 text-sm">${balloonScale.toFixed(1)}배</b></span>
+                            <span class="bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 px-2.5 py-0.5 rounded-full">
+                                붙임딱지 크기: <b>변함없음 (고정)</b>
+                            </span>
+                        </div>
+
+                        <!-- 풍선 그래픽 영역 -->
+                        <div class="relative flex items-center justify-center my-auto w-full h-[270px]">
+                            <!-- 풍선 본체 -->
+                            <div style="width: ${currentRadius * 2}px; height: ${currentRadius * 2}px; transition: width 0.2s ease-out, height 0.2s ease-out;"
+                                class="rounded-full relative shadow-[inset_-18px_-18px_40px_rgba(15,23,42,0.85),0_0_45px_rgba(56,189,248,0.3)] bg-gradient-to-br from-sky-400 via-indigo-600 to-purple-900 border-2 border-sky-300/40 flex items-center justify-center">
+                                
+                                <!-- 풍선 광택 -->
+                                <div class="absolute top-[14%] left-[18%] w-[22%] h-[12%] bg-white/25 rounded-full -rotate-35 blur-[1px]"></div>
+
+                                <!-- 줄자 점선 연결선 (SVG) -->
+                                ${showRuler ? `
+                                <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="-100 -100 200 200">
+                                    <!-- ① - ② 연결선 -->
+                                    <line x1="${g1.xPct * 100}" y1="${g1.yPct * 100}" x2="${g2.xPct * 100}" y2="${g2.yPct * 100}" 
+                                          stroke="#FACC15" stroke-width="1.5" stroke-dasharray="3,2" />
+                                    <!-- ② - ③ 연결선 -->
+                                    <line x1="${g2.xPct * 100}" y1="${g2.yPct * 100}" x2="${g3.xPct * 100}" y2="${g3.yPct * 100}" 
+                                          stroke="#F472B6" stroke-width="1.5" stroke-dasharray="3,2" />
+                                </svg>
+                                ` : ''}
+
+                                <!-- 붙임딱지(은하 스티커)들: 크기는 px 단위로 절대 고정! -->
+                                ${galaxies.map(g => {
+                                    const leftPx = currentRadius + (g.xPct * currentRadius);
+                                    const topPx = currentRadius + (g.yPct * currentRadius);
+                                    return `
+                                    <div style="left: ${leftPx}px; top: ${topPx}px; transform: translate(-50%, -50%); transition: left 0.2s ease-out, top 0.2s ease-out;"
+                                         class="absolute z-20 flex flex-col items-center">
+                                        <!-- 크기가 변하지 않는 붙임딱지 스티커 (26px 고정) -->
+                                        <div style="background-color: ${g.color};" 
+                                             class="w-7 h-7 rounded-full border-2 border-white shadow-md flex items-center justify-center text-slate-950 font-black text-xs">
+                                            ${g.id}
+                                        </div>
+                                    </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+
+                        <!-- 펌프 & 슬라이더 조작부 -->
+                        <div class="w-full bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3 space-y-2 z-10">
+                            <div class="flex items-center gap-3">
+                                <button onclick="adjustBalloon(-0.2)" 
+                                    class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs sm:text-sm transition active:scale-95 shrink-0">
+                                    💨 바람 빼기
+                                </button>
+                                <input type="range" min="1.0" max="2.1" step="0.1" value="${balloonScale}" 
+                                    oninput="setBalloon(this.value)" class="flex-1">
+                                <button onclick="adjustBalloon(0.2)" 
+                                    class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs sm:text-sm transition active:scale-95 shadow-md shrink-0">
+                                    🎈 펌프로 바람 넣기
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 우측 5칸: 실시간 줄자 측정표 & 비유 카드 -->
+                    <div class="lg:col-span-5 flex flex-col justify-between space-y-3">
+                        <!-- 실시간 줄자 거리 측정기 -->
+                        <div class="bg-slate-800/80 border border-amber-400/30 rounded-2xl p-4 space-y-2.5">
+                            <h3 class="text-sm font-bold text-amber-300 flex items-center gap-2">
+                                <i class="fa-solid fa-ruler-horizontal"></i>
+                                실시간 줄자 측정 결과 (은하 사이 거리)
+                            </h3>
+                            <div class="space-y-2 text-xs sm:text-sm">
+                                <div class="flex items-center justify-between bg-slate-900/80 px-3 py-2 rounded-xl">
+                                    <span class="text-slate-300">은하 <b>① ↔ ②</b> 거리 (가까움)</span>
+                                    <span class="font-mono font-extrabold text-amber-300 text-base">${dist12} cm</span>
+                                </div>
+                                <div class="flex items-center justify-between bg-slate-900/80 px-3 py-2 rounded-xl">
+                                    <span class="text-slate-300">은하 <b>② ↔ ③</b> 거리 (중간)</span>
+                                    <span class="font-mono font-extrabold text-pink-300 text-base">${dist23} cm</span>
+                                </div>
+                                <div class="flex items-center justify-between bg-slate-900/80 px-3 py-2 rounded-xl border border-sky-500/30">
+                                    <span class="text-slate-300">은하 <b>① ↔ ③</b> 거리 (가장 멂)</span>
+                                    <span class="font-mono font-extrabold text-sky-300 text-base">${dist13} cm</span>
+                                </div>
+                            </div>
+                            <p class="text-[11px] text-slate-400 leading-snug">
+                                * 관찰 포인트: 풍선이 커질수록 모든 은하 사이 거리가 멀어지며, <b>더 멀리 있는 은하(①↔③)일수록 거리가 더 크게 증가</b>합니다!
+                            </p>
+                        </div>
+
+                        <!-- 비유 정리 클릭 카드 -->
+                        <div class="bg-indigo-950/60 border border-indigo-400/30 rounded-2xl p-4 space-y-2.5">
+                            <h3 class="text-sm font-bold text-indigo-200">🔍 모형 비유 확인하기 (카드를 눌러보세요!)</h3>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button onclick="revealedAnalogies.surface = !revealedAnalogies.surface; renderApp();"
+                                    class="p-3 rounded-xl border text-center transition ${revealedAnalogies.surface ? 'bg-sky-600/30 border-sky-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-sky-400'}">
+                                    <div class="text-xs text-sky-300 font-bold mb-1">풍선의 표면</div>
+                                    <div class="text-sm font-extrabold">
+                                        ${revealedAnalogies.surface ? '🌌 우주 공간' : '❓ 클릭해서 확인'}
+                                    </div>
+                                </button>
+                                <button onclick="revealedAnalogies.sticker = !revealedAnalogies.sticker; renderApp();"
+                                    class="p-3 rounded-xl border text-center transition ${revealedAnalogies.sticker ? 'bg-pink-600/30 border-pink-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-pink-400'}">
+                                    <div class="text-xs text-pink-300 font-bold mb-1">붙임딱지 (단추)</div>
+                                    <div class="text-sm font-extrabold">
+                                        ${revealedAnalogies.sticker ? '✨ 은하 (크기 불변)' : '❓ 클릭해서 확인'}
+                                    </div>
+                                </button>
+                            </div>
+                            <p class="text-[11px] text-amber-200/90 bg-amber-500/10 p-2 rounded-lg">
+                                ⚠️ <b>주의!</b> 사인펜으로 점을 그리면 풍선이 불 때 점도 같이 커져 오개념이 생기므로, 크기가 변하지 않는 <b>붙임딱지나 단추</b>를 사용합니다.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function setBalloon(val) {
+            balloonScale = parseFloat(val);
+            renderApp();
+        }
+
+        function adjustBalloon(delta) {
+            let next = Math.round((balloonScale + delta) * 10) / 10;
+            if (next < 1.0) {
+                next = 1.0;
+                showToast("풍선의 최소 크기입니다!");
+            }
+            if (next > 2.1) {
+                next = 2.1;
+                showToast("풍선이 최대로 팽창했습니다! 더 불면 터질 수 있어요 💥");
+            }
+            balloonScale = next;
+            renderApp();
+        }
+
+        // [4장] 개념 2: 오개념 바로잡기 - "우주가 팽창하면 은하도 더 커지나요?"
+        function renderSlide4() {
+            return `
+            <div class="slide-enter space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="px-3.5 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-xs font-bold">
+                        4장 / 10장 • 개념 2: 오개념 바로잡기
+                    </span>
+                    <span class="text-xs text-slate-400">교과서 285쪽 • 학생이 가지는 오개념</span>
+                </div>
+
+                <div class="text-center space-y-2">
+                    <span class="inline-block px-3 py-1 rounded-lg bg-amber-400/20 text-amber-300 text-xs font-bold">OX 퀴즈로 생각해보기</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+                        "우주가 팽창하면 은하도 점점 더 커지나요?"
+                    </h2>
+                    <p class="text-slate-300 text-sm">여러분의 생각을 O 또는 X 버튼으로 선택해 보세요!</p>
+                </div>
+
+                <!-- OX 선택 버튼 -->
+                <div class="grid grid-cols-2 gap-4 max-w-xl mx-auto w-full">
+                    <button onclick="oxAnswered = 'O'; renderApp();"
+                        class="p-6 rounded-3xl border-2 transition flex flex-col items-center gap-2 ${
+                            oxAnswered === 'O' 
+                            ? 'bg-rose-600/30 border-rose-400 text-white scale-105' 
+                            : 'bg-slate-800/70 border-slate-700 hover:border-sky-400 text-slate-200'
+                        }">
+                        <span class="text-5xl font-black text-sky-400">O</span>
+                        <span class="font-bold text-sm sm:text-base">그렇다, 은하도 커진다!</span>
+                    </button>
+
+                    <button onclick="oxAnswered = 'X'; renderApp();"
+                        class="p-6 rounded-3xl border-2 transition flex flex-col items-center gap-2 ${
+                            oxAnswered === 'X' 
+                            ? 'bg-emerald-600/30 border-emerald-400 text-white scale-105 shadow-lg shadow-emerald-500/20' 
+                            : 'bg-slate-800/70 border-slate-700 hover:border-rose-400 text-slate-200'
+                        }">
+                        <span class="text-5xl font-black text-rose-400">X</span>
+                        <span class="font-bold text-sm sm:text-base">아니다, 은하는 커지지 않는다!</span>
+                    </button>
+                </div>
+
+                <!-- 정답 해설 카드 -->
+                ${oxAnswered !== null ? `
+                <div class="slide-enter max-w-3xl mx-auto bg-slate-800/90 border-2 ${oxAnswered === 'X' ? 'border-emerald-400' : 'border-amber-400'} rounded-3xl p-6 space-y-3">
+                    <div class="flex items-center gap-2 text-lg font-extrabold ${oxAnswered === 'X' ? 'text-emerald-300' : 'text-amber-300'}">
+                        <span>${oxAnswered === 'X' ? '🎉 정답입니다! (정답: X)' : '💡 아쉽지만 정답은 X 입니다!'}</span>
+                    </div>
+                    <p class="text-sm sm:text-base text-slate-100 leading-relaxed">
+                        우주가 팽창하더라도 <b>은하 자체의 크기는 커지지 않고, 은하 내의 별들도 서로 멀어지지 않습니다.</b>
+                    </p>
+                    <div class="bg-indigo-950/80 border border-indigo-400/30 rounded-2xl p-4 text-sm text-indigo-200 space-y-1">
+                        <div class="font-bold text-sky-300">🔑 핵심 까닭:</div>
+                        <p>같은 은하 내에 있는 별들은 서로 <b>중력</b>으로 단단히 묶여 있으며, 우주 팽창에 의한 효과보다 <b>별과 별 사이에 작용하는 중력에 의한 효과가 훨씬 더 크기 때문</b>입니다.</p>
+                    </div>
+                </div>
+                ` : `
+                <div class="text-center text-xs text-slate-400 pt-2">
+                    👆 위에서 O 또는 X를 클릭하면 과학적 원리가 나타납니다.
+                </div>
+                `}
+            </div>`;
+        }
+
+        // [5장] 개념 3: 대폭발(빅뱅) 우주론과 창의 비유 모형
+        function renderSlide5() {
+            const steps = [
+                {
+                    label: "1단계: 약 138억 년 전 (대폭발)",
+                    desc: "우주의 모든 물질과 에너지가 모인 매우 뜨겁고 밀도가 큰 한 점에서 대폭발(빅뱅)이 일어났습니다.",
+                    size: "w-10 h-10",
+                    galaxies: 1
+                },
+                {
+                    label: "2단계: 초기 우주 팽창",
+                    desc: "특별한 중심 없이 모든 방향으로 우주 공간이 빠르게 팽창하며 은하들이 형성되었습니다.",
+                    size: "w-28 h-28",
+                    galaxies: 5
+                },
+                {
+                    label: "3단계: 현재의 우주",
+                    desc: "현재까지도 우주는 계속 팽창하고 있으며, 은하와 은하 사이의 거리는 점점 더 멀어지고 있습니다.",
+                    size: "w-44 h-44",
+                    galaxies: 9
+                }
+            ];
+
+            const analogies = {
+                raisin: {
+                    title: "🍞 건포도빵 굽기 비유",
+                    surface: "부풀어 오르는 빵 반죽 = 팽창하는 우주 공간",
+                    object: "빵 속의 건포도 = 서로 멀어지는 외부 은하",
+                    desc: "건포도빵을 오븐에 구울 때 반죽이 부풀어 오르면서 건포도 사이의 간격이 모든 방향으로 멀어지는 것과 같습니다."
+                },
+                bubble: {
+                    title: "🫧 비눗방울 불기 비유",
+                    surface: "커지는 비눗방울 막 = 팽창하는 우주 공간",
+                    object: "막 위의 물방울 무늬 = 외부 은하",
+                    desc: "비눗방울을 크게 불 때 특별한 중심 없이 표면 전체가 모든 방향으로 고르게 늘어나는 모습을 비유할 수 있습니다."
+                },
+                spandex: {
+                    title: "👕 스판덱스 원단 늘리기 비유",
+                    surface: "사방으로 늘어나는 스판덱스 천 = 우주 공간",
+                    object: "천 위에 올린 단추들 = 크기가 변하지 않는 은하",
+                    desc: "신축성 있는 원단을 사방으로 잡아당기면 천 위에 올려둔 단추 사이의 거리가 멀어집니다."
+                }
+            };
+
+            const curStep = steps[bigBangStep];
+            const curAna = analogies[selectedAnalogy];
+
+            return `
+            <div class="slide-enter space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="px-3.5 py-1 rounded-full bg-purple-500/20 border border-purple-400/40 text-purple-300 text-xs font-bold">
+                        5장 / 10장 • 개념 3: 대폭발 우주론과 창의 비유
+                    </span>
+                    <span class="text-xs text-slate-400">교과서 285쪽 • 빅뱅 우주론</span>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <!-- 좌측: 대폭발(빅뱅) 우주론 인터랙티브 타임라인 -->
+                    <div class="lg:col-span-6 bg-slate-800/70 border border-purple-400/30 rounded-3xl p-5 flex flex-col justify-between space-y-4">
+                        <div>
+                            <h3 class="text-lg sm:text-xl font-extrabold text-white">💥 대폭발 우주론 (빅뱅 우주론)</h3>
+                            <p class="text-xs text-slate-300 mt-1">
+                                우주 공간은 <b>특별한 중심 없이 모든 방향으로</b> 팽창하고 있습니다.
+                            </p>
+                        </div>
+
+                        <!-- 시간 흐름 시각화 원 -->
+                        <div class="h-48 bg-slate-950/80 rounded-2xl border border-slate-800 flex items-center justify-center relative overflow-hidden">
+                            <div class="${curStep.size} rounded-full bg-gradient-to-tr from-amber-500 via-purple-600 to-sky-400 transition-all duration-500 flex items-center justify-center shadow-[0_0_35px_rgba(168,85,247,0.6)] relative">
+                                <span class="text-white font-black text-xs drop-shadow">
+                                    ${bigBangStep === 0 ? '한 점!' : bigBangStep === 1 ? '초기 우주' : '현재 우주'}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- 단계 선택 버튼 -->
+                        <div class="grid grid-cols-3 gap-2">
+                            ${steps.map((s, i) => `
+                                <button onclick="bigBangStep = ${i}; renderApp();"
+                                    class="py-2 px-2 rounded-xl text-xs font-bold border transition ${
+                                        bigBangStep === i ? 'bg-purple-600 border-purple-300 text-white' : 'bg-slate-900 border-slate-700 text-slate-400'
+                                    }">
+                                    ${i === 0 ? '138억 년 전' : i === 1 ? '초기 팽창' : '현재 우주'}
+                                </button>
+                            `).join('')}
+                        </div>
+
+                        <div class="bg-purple-950/60 border border-purple-400/30 rounded-2xl p-3.5">
+                            <div class="text-xs font-bold text-amber-300">${curStep.label}</div>
+                            <p class="text-xs sm:text-sm text-slate-200 mt-1 leading-relaxed">${curStep.desc}</p>
+                        </div>
+                    </div>
+
+                    <!-- 우측: 주변에서 찾은 우주 팽창 비유 모형 -->
+                    <div class="lg:col-span-6 bg-slate-800/70 border border-sky-400/30 rounded-3xl p-5 flex flex-col justify-between space-y-4">
+                        <div>
+                            <h3 class="text-lg sm:text-xl font-extrabold text-white">🎨 과학 창의성: 주변의 우주 팽창 비유</h3>
+                            <p class="text-xs text-slate-300 mt-1">
+                                풍선 외에 우주 팽창을 설명할 수 있는 주변 물체를 클릭해 비교해 보세요!
+                            </p>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="selectedAnalogy = 'raisin'; renderApp();"
+                                class="p-3 rounded-2xl border text-center transition ${selectedAnalogy === 'raisin' ? 'bg-amber-500/25 border-amber-400 text-amber-200 font-bold' : 'bg-slate-900 border-slate-700 text-slate-400'}">
+                                <div class="text-2xl mb-1">🍞</div>
+                                <div class="text-xs">건포도빵</div>
+                            </button>
+                            <button onclick="selectedAnalogy = 'bubble'; renderApp();"
+                                class="p-3 rounded-2xl border text-center transition ${selectedAnalogy === 'bubble' ? 'bg-sky-500/25 border-sky-400 text-sky-200 font-bold' : 'bg-slate-900 border-slate-700 text-slate-400'}">
+                                <div class="text-2xl mb-1">🫧</div>
+                                <div class="text-xs">비눗방울</div>
+                            </button>
+                            <button onclick="selectedAnalogy = 'spandex'; renderApp();"
+                                class="p-3 rounded-2xl border text-center transition ${selectedAnalogy === 'spandex' ? 'bg-pink-500/25 border-pink-400 text-pink-200 font-bold' : 'bg-slate-900 border-slate-700 text-slate-400'}">
+                                <div class="text-2xl mb-1">👕</div>
+                                <div class="text-xs">스판덱스 원단</div>
+                            </button>
+                        </div>
+
+                        <div class="bg-slate-900/90 border border-slate-700 rounded-2xl p-4 space-y-2.5 flex-1 flex flex-col justify-center">
+                            <h4 class="text-base font-extrabold text-sky-300">${curAna.title}</h4>
+                            <div class="space-y-1 text-xs sm:text-sm">
+                                <div class="bg-slate-800 px-3 py-1.5 rounded-lg text-emerald-300">• ${curAna.surface}</div>
+                                <div class="bg-slate-800 px-3 py-1.5 rounded-lg text-amber-300">• ${curAna.object}</div>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed pt-1">${curAna.desc}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        // [6장] 개념 4: 우주 탐사의 시작과 달 탐사 성과
+        function renderSlide6() {
+            return `
+            <div class="slide-enter space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="px-3.5 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 text-xs font-bold">
+                        6장 / 10장 • 개념 4: 우주 탐사와 달 착륙
+                    </span>
+                    <span class="text-xs text-slate-400">교과서 286쪽 • 03. 우주 탐사</span>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+                        🌕 우주 탐사의 시작과 인류 최초의 달 착륙
+                    </h2>
+                    <p class="text-slate-300 text-sm mt-1">
+                        <b>우주 탐사:</b> 우주에 관한 정보를 얻기 위해 천체 망원경, 우주 탐사선 등을 이용하여 우주를 관측하고 조사하는 활동
+                    </p>
+                </div>
+
+                <!-- 3단 핵심 카드 -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- 1957 스푸트니크 -->
+                    <div class="bg-slate-800/75 border border-slate-700 rounded-3xl p-5 space-y-2.5">
+                        <span class="px-2.5 py-1 rounded-lg bg-indigo-500/20 text-indigo-300 text-xs font-bold">1957년 10월 4일</span>
+                        <h3 class="text-lg font-extrabold text-white">🛰️ 스푸트니크 1호 발사</h3>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            소련이 인류 최초의 인공위성인 <b>스푸트니크 1호</b>를 발사하면서 본격적인 우주 탐사 시대가 열렸습니다.
+                        </p>
+                    </div>
+
+                    <!-- 1969 아폴로 11호 -->
+                    <div class="bg-slate-800/75 border border-amber-400/40 rounded-3xl p-5 space-y-2.5">
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-400/20 text-amber-300 text-xs font-bold">1969년 7월</span>
+                        <h3 class="text-lg font-extrabold text-white">👨‍🚀 인류 최초 달 착륙</h3>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            아폴로 11호의 우주 비행사 <b>암스트롱</b>이 인류 역사상 최초로 달 표면에 첫발을 내디뎠습니다.
+                        </p>
+                    </div>
+
+                    <!-- 달 탐사의 과학적 성과 -->
+                    <div class="bg-slate-800/75 border border-emerald-400/40 rounded-3xl p-5 space-y-2.5">
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-400/20 text-emerald-300 text-xs font-bold">달 탐사 성과</span>
+                        <h3 class="text-lg font-extrabold text-white">🔬 레이저 반사경과 월석</h3>
+                        <ul class="text-xs sm:text-sm text-slate-300 space-y-1.5 leading-relaxed">
+                            <li>• <b>레이저 반사경:</b> 지구~달 거리 정밀 측정</li>
+                            <li>• <b>월석(달 암석) 연구:</b> 태양계의 나이 규명</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 미래 달 기지 상상 박스 -->
+                <div class="bg-indigo-950/70 border border-indigo-400/30 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <div class="text-xs font-bold text-sky-300">💭 생각해 보기: 미래의 인류는 달에서 어떤 생활을 할까?</div>
+                        <p class="text-xs sm:text-sm text-slate-200">
+                            달 기지 내부에는 인공조명과 수경 재배 기술을 활용해 식물을 키우고, 신선한 채소와 과일을 직접 생산해 먹을 것입니다.
+                        </p>
+                    </div>
+                    <div class="text-3xl shrink-0">🌱🏠🌕</div>
+                </div>
+            </div>`;
+        }
+
+        // [7장] 탐구: 우주 탐사 사례 & 일상생활 속 우주 기술
+        function renderSlide7() {
+            const missions = {
+                hubble: {
+                    name: "허블 우주 망원경",
+                    year: "1995년 독수리성운 촬영",
+                    icon: "🔭",
+                    meaning: "1995년 '창조의 기둥'이라 불리는 독수리성운을 비롯하여 여러 성운을 매우 상세하게 촬영하였습니다.",
+                    impact: "성운 관측을 통해 별의 탄생과 죽음의 과정을 상세히 밝혀내어 별의 일생에 대한 과학적 이해가 크게 높아졌습니다."
+                },
+                newhorizons: {
+                    name: "뉴 호라이즌스",
+                    year: "2015년 7월 명왕성 통과",
+                    icon: "🛰️",
+                    meaning: "인류 최초로 왜소행성인 명왕성을 근접 통과하였고, 태양계 외곽 카이퍼 벨트의 천체를 탐사했습니다.",
+                    impact: "태양계 가장자리의 얼음 천체와 대기를 직접 관측하여 태양계 형성 초기의 비밀을 푸는 단서를 제공했습니다."
+                },
+                mars: {
+                    name: "퍼서비어런스와 인제뉴어티",
+                    year: "화성 탐사 자동차와 탐사 드론",
+                    icon: "🤖",
+                    meaning: "화성 탐사 로버 '퍼서비어런스'와 소형 헬리콥터 드론 '인제뉴어티'가 함께 화성 지표와 대기를 탐사했습니다.",
+                    impact: "화성의 고대 생명체 흔적을 찾고, 지구가 아닌 다른 행성에서 동력 비행에 성공해 미래 유인 화성 탐사의 길을 열었습니다."
+                }
+            };
+
+            const curM = missions[selectedMission];
+
+            return `
+            <div class="slide-enter space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="px-3.5 py-1 rounded-full bg-teal-500/20 border border-teal-400/40 text-teal-300 text-xs font-bold">
+                        7장 / 10장 • 디지털+탐구: 우주 탐사 성과와 일상 기술
+                    </span>
+                    <span class="text-xs text-slate-400">교과서 287쪽</span>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <!-- 좌측: 주요 우주 탐사 사례 탐색 -->
+                    <div class="lg:col-span-6 bg-slate-800/75 border border-teal-400/30 rounded-3xl p-5 space-y-3">
+                        <h3 class="text-lg font-extrabold text-white">🚀 우주 탐사의 의의와 인류에게 미친 영향</h3>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="selectedMission = 'hubble'; renderApp();"
+                                class="p-2.5 rounded-xl border text-xs font-bold transition ${selectedMission === 'hubble' ? 'bg-teal-600/30 border-teal-300 text-white' : 'bg-slate-900 border-slate-700 text-slate-400'}">
+                                🔭 허블 망원경
+                            </button>
+                            <button onclick="selectedMission = 'newhorizons'; renderApp();"
+                                class="p-2.5 rounded-xl border text-xs font-bold transition ${selectedMission === 'newhorizons' ? 'bg-teal-600/30 border-teal-300 text-white' : 'bg-slate-900 border-slate-700 text-slate-400'}">
+                                🛰️ 뉴 호라이즌스
+                            </button>
+                            <button onclick="selectedMission = 'mars'; renderApp();"
+                                class="p-2.5 rounded-xl border text-xs font-bold transition ${selectedMission === 'mars' ? 'bg-teal-600/30 border-teal-300 text-white' : 'bg-slate-900 border-slate-700 text-slate-400'}">
+                                🤖 화성 탐사선
+                            </button>
+                        </div>
+
+                        <div class="bg-slate-900/90 border border-slate-700 rounded-2xl p-4 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-base font-extrabold text-teal-300">${curM.icon} ${curM.name}</span>
+                                <span class="text-xs bg-slate-800 px-2.5 py-1 rounded-full text-slate-300">${curM.year}</span>
+                            </div>
+                            <div class="text-xs sm:text-sm text-slate-200 space-y-2">
+                                <p><b class="text-amber-300">• 탐사 의의:</b> ${curM.meaning}</p>
+                                <p><b class="text-sky-300">• 인류에게 미친 영향:</b> ${curM.impact}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 우측: 일상생활에 이용되는 우주 탐사 기술 (클릭 카드) -->
+                    <div class="lg:col-span-6 bg-slate-800/75 border border-indigo-400/30 rounded-3xl p-5 space-y-3">
+                        <h3 class="text-lg font-extrabold text-white">🏠 일상생활에 이용되는 우주 기술 (클릭!)</h3>
+                        <p class="text-xs text-slate-300">각 기술 카드를 눌러 어떤 우주 탐사 과정에서 개발되었는지 확인해 보세요.</p>
+
+                        <div class="space-y-2.5">
+                            <!-- 정수기 -->
+                            <button onclick="revealedTech.water = !revealedTech.water; renderApp();"
+                                class="w-full text-left p-3.5 rounded-2xl border transition ${revealedTech.water ? 'bg-sky-950/70 border-sky-400' : 'bg-slate-900/80 border-slate-700 hover:border-sky-400'}">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-bold text-sm text-sky-300">💧 1. 정수기</span>
+                                    <span class="text-xs text-slate-400">${revealedTech.water ? '접기 ▲' : '유래 보기 ▼'}</span>
+                                </div>
+                                ${revealedTech.water ? `<p class="text-xs text-slate-200 mt-2">우주 비행사들의 식수 문제를 해결하기 위해 소변이나 생활 폐수를 걸러 깨끗하게 만드는 기술을 개발한 데서 유래했습니다.</p>` : ''}
+                            </button>
+
+                            <!-- 형태 복원 스펀지 -->
+                            <button onclick="revealedTech.foam = !revealedTech.foam; renderApp();"
+                                class="w-full text-left p-3.5 rounded-2xl border transition ${revealedTech.foam ? 'bg-amber-950/60 border-amber-400' : 'bg-slate-900/80 border-slate-700 hover:border-amber-400'}">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-bold text-sm text-amber-300">🛏️ 2. 형태 복원 스펀지 (메모리폼)</span>
+                                    <span class="text-xs text-slate-400">${revealedTech.foam ? '접기 ▲' : '유래 보기 ▼'}</span>
+                                </div>
+                                ${revealedTech.foam ? `<p class="text-xs text-slate-200 mt-2">우주선이 이착륙할 때 우주 비행사들이 받는 강한 충격을 흡수하기 위해 개발되었으며, 현재 베개·매트리스 등에 쓰입니다.</p>` : ''}
+                            </button>
+
+                            <!-- GPS -->
+                            <button onclick="revealedTech.gps = !revealedTech.gps; renderApp();"
+                                class="w-full text-left p-3.5 rounded-2xl border transition ${revealedTech.gps ? 'bg-emerald-950/60 border-emerald-400' : 'bg-slate-900/80 border-slate-700 hover:border-emerald-400'}">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-bold text-sm text-emerald-300">📍 3. 위성 위치 확인 시스템 [GPS]</span>
+                                    <span class="text-xs text-slate-400">${revealedTech.gps ? '접기 ▲' : '유래 보기 ▼'}</span>
+                                </div>
+                                ${revealedTech.gps ? `<p class="text-xs text-slate-200 mt-2">우주 공간이나 천체 관측을 목적으로 개발된 인공위성의 신호를 이용해 오늘날 스마트폰 지도와 내비게이션으로 길을 찾습니다.</p>` : ''}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        // [8장] 개념 5: 우리나라의 우주 탐사 타임라인
+        function renderSlide8() {
+            const timeline = [
+                { year: "1992", title: "우리별 1호 발사", icon: "🛰️", desc: "한국 최초의 인공위성으로, 지구 표면 촬영과 우주 방사선 측정 임무를 수행했습니다. (1993년 우리별 2호는 최초 국내 제작 위성)" },
+                { year: "1993", title: "과학관측로켓 (KSR-1) 발사", icon: "🚀", desc: "1단형 과학관측로켓 KSR-1을 시작으로 1998년 KSR-2, 2002년 최초 액체추진과학로켓 KSR-3 발사에 성공했습니다." },
+                { year: "2003", title: "과학기술위성 1호 발사", icon: "📡", desc: "우리나라가 독자 개발한 우주 망원경을 탑재한 첫 과학위성으로 우주 환경과 은하를 관측했습니다." },
+                { year: "2009", title: "나로우주센터 준공", icon: "🏢", desc: "전남 고흥 외나로도에 나로우주센터를 준공하여 우리나라는 세계 13번째 우주센터 보유국이 되었습니다." },
+                { year: "2013", title: "나로호 발사 성공", icon: "🔥", desc: "국제 협력을 통해 한국형 발사체 개발에 필요한 기술과 경험을 확보하며 나로호 발사에 성공했습니다." },
+                { year: "2022", title: "누리호 & 달 탐사선 다누리 성공", icon: "🌕", desc: "순수 우리 기술로 만든 발사체 '누리호' 발사 성공과 함께, 첫 달 탐사선 '다누리'가 달 궤도 진입에 성공해 세계 7번째 달 탐사 국가가 되었습니다!" }
+            ];
+
+            const activeItem = timeline[selectedYearIdx];
+
+            return `
+            <div class="slide-enter space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="px-3.5 py-1 rounded-full bg-blue-500/20 border border-blue-400/40 text-blue-300 text-xs font-bold">
+                        8장 / 10장 • 개념 5: 우리나라의 우주 탐사
+                    </span>
+                    <span class="text-xs text-slate-400">교과서 288쪽 • 연표 탐색</span>
+                </div>
+
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+                        🇰🇷 우리나라는 우주 탐사에 어떻게 참여하고 있을까?
+                    </h2>
+                    <p class="text-slate-300 text-sm mt-1">연도 버튼을 클릭해 1992년부터 이어진 우리나라 우주 개발의 발자취를 살펴보세요!</p>
+                </div>
+
+                <!-- 인터랙티브 연도 선택 버튼 바 -->
+                <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+                    ${timeline.map((item, idx) => `
+                        <button onclick="selectedYearIdx = ${idx}; renderApp();"
+                            class="p-3 rounded-2xl border transition flex flex-col items-center ${
+                                selectedYearIdx === idx 
+                                ? 'bg-gradient-to-b from-sky-500 to-indigo-600 border-white text-white shadow-lg scale-105' 
+                                : 'bg-slate-800/80 border-slate-700 text-slate-300 hover:border-sky-400'
+                            }">
+                            <span class="text-xl mb-1">${item.icon}</span>
+                            <span class="font-black text-sm sm:text-base">${item.year}</span>
+                        </button>
+                    `).join('')}
+                </div>
+
+                <!-- 선택된 연도 상세 카드 -->
+                <div class="bg-slate-800/85 border-2 border-sky-400/50 rounded-3xl p-6 space-y-3 shadow-xl">
+                    <div class="flex items-center gap-3">
+                        <span class="text-4xl">${activeItem.icon}</span>
+                        <div>
+                            <span class="px-3 py-0.5 rounded-full bg-sky-500/20 text-sky-300 font-bold text-xs">${activeItem.year}년</span>
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-1">${activeItem.title}</h3>
+                        </div>
+                    </div>
+                    <p class="text-sm sm:text-base text-slate-200 leading-relaxed">
+                        ${activeItem.desc}
+                    </p>
+                </div>
+
+                <!-- 국제 협력 강조 배너 -->
+                <div class="bg-indigo-950/70 border border-indigo-400/30 rounded-2xl p-4 text-xs sm:text-sm text-indigo-200">
+                    🤝 <b>국제 협력과 미래 계획:</b> 우리나라는 현재 세계 여러 나라와 협력하여 달에 사람이 머물 수 있는 <b>우주 기지 건설 계획</b>에도 적극 참여하고 있습니다.
+                </div>
+            </div>`;
+        }
+
+        // [9장] 창의 탐구: 나만의 우주 탐사 계획 세우기 & 우주 쓰레기 토의
+        function renderSlide9() {
+            const methods = ["천체 망원경", "우주 망원경", "유인 우주 탐사선", "무인 우주 탐사선"];
+
+            return `
+            <div class="slide-enter space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="px-3.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold">
+                        9장 / 10장 • 창의 탐구: 우주 탐사 계획 & 우주 쓰레기
+                    </span>
+                    <span class="text-xs text-slate-400">교과서 289쪽</span>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <!-- 좌측: 나만의 우주 탐사 계획서 작성기 -->
+                    <div class="lg:col-span-7 bg-slate-800/80 border border-amber-400/30 rounded-3xl p-5 space-y-3.5">
+                        <h3 class="text-lg font-extrabold text-white">📝 디지털+탐구: 나만의 우주 탐사 계획 세우기</h3>
+                        
+                        <div>
+                            <label class="text-xs font-bold text-amber-300 block mb-1.5">1. 우주 탐사 방법 선택</label>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                ${methods.map(m => `
+                                    <button onclick="planMethod = '${m}'; renderApp();"
+                                        class="p-2 rounded-xl border text-xs font-bold transition ${
+                                            planMethod === m ? 'bg-amber-500 text-slate-950 border-amber-300' : 'bg-slate-900 border-slate-700 text-slate-300'
+                                        }">
+                                        ${m}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="text-xs font-bold text-sky-300 block mb-1">2. 탐사 대상 및 목적</label>
+                                <input type="text" value="${planTarget}" oninput="planTarget = this.value"
+                                    placeholder="예: 소행성 자원 채굴 및 분포 조사"
+                                    class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:border-sky-400 outline-none">
+                            </div>
+                            <div>
+                                <label class="text-xs font-bold text-emerald-300 block mb-1">3. 더 개발해야 할 기술</label>
+                                <input type="text" value="${planTech}" oninput="planTech = this.value"
+                                    placeholder="예: 소행성 자원을 채굴·운반하는 로봇"
+                                    class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm text-white focus:border-emerald-400 outline-none">
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button onclick="fillExamplePlan()" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold text-slate-200">
+                                ✨ 교과서 예시 채우기 (하야부사2)
+                            </button>
+                            <button onclick="saveMyPlan()" class="flex-1 py-2 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-extrabold text-xs sm:text-sm shadow">
+                                📋 내 탐사 계획서 완성하기
+                            </button>
+                        </div>
+
+                        ${planSaved ? `
+                        <div class="bg-slate-950/90 border border-amber-400/50 rounded-2xl p-3.5 text-xs space-y-1">
+                            <div class="font-bold text-amber-300">✅ 완성된 우주 탐사 계획서</div>
+                            <p class="text-slate-200">• <b>탐사 방법:</b> ${planMethod}</p>
+                            <p class="text-slate-200">• <b>대상 및 목적:</b> ${planTarget || '소행성 탐사 및 광물 자원 채굴'}</p>
+                            <p class="text-slate-200">• <b>필요 기술:</b> ${planTech || '소행성 자원 채굴 및 처리 로봇 개발'}</p>
+                        </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- 우측: 과학 가치 태도 기르기 (수명이 다한 인공위성 처리) -->
+                    <div class="lg:col-span-5 bg-slate-800/80 border border-rose-400/30 rounded-3xl p-5 flex flex-col justify-between space-y-3">
+                        <div class="space-y-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-bold">안전 • 지속가능 사회</span>
+                            <h3 class="text-lg font-extrabold text-white">🛰️ 수명이 다한 인공위성, 어떻게 처리할까?</h3>
+                            <p class="text-xs text-slate-300 leading-relaxed">
+                                지구 주위를 떠도는 우주 쓰레기는 다른 위성과 충돌할 위험이 큽니다. 안전하고 책임감 있는 처리 방법을 확인해 보세요!
+                            </p>
+                        </div>
+
+                        <div class="space-y-2 text-xs sm:text-sm">
+                            <div class="bg-slate-900/90 border border-slate-700 p-3 rounded-xl text-slate-200">
+                                🔥 <b>방법 1:</b> 우주에서 크기를 줄이거나 궤도를 낮춰 <b>지구 대기권에서 마찰열로 태워 버린다.</b>
+                            </div>
+                            <div class="bg-slate-900/90 border border-slate-700 p-3 rounded-xl text-slate-200">
+                                🌊 <b>방법 2:</b> 사람이 살지 않는 <b>지구의 안전한 지역(남태평양 등)으로 떨어뜨린다.</b>
+                            </div>
+                            <div class="bg-slate-900/90 border border-slate-700 p-3 rounded-xl text-slate-200">
+                                🌌 <b>방법 3:</b> 지구 궤도 바깥의 <b>무덤 궤도(지구 밖)로 밀어낸다.</b>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function fillExamplePlan() {
+            planMethod = "무인 우주 탐사선";
+            planTarget = "소행성 '류구' 시료 채취 및 광물 자원 분포 조사";
+            planTech = "소행성 자원을 채굴하고 처리할 수 있는 로봇 개발";
+            planSaved = true;
+            renderApp();
+            showToast("교과서 예시(하야부사2 소행성 탐사)가 입력되었습니다!");
+        }
+
+        function saveMyPlan() {
+            planSaved = true;
+            renderApp();
+            showToast("멋진 우주 탐사 계획서가 완성되었습니다!");
+        }
+
+        // [10장] 마무리: 교과서 '스스로 확인하기' 퀴즈 & 단원 요약
+        function renderSlide10() {
+            const questions = [
+                {
+                    q: "1. 우주에는 우리은하 외에도 수많은 다른 은하들이 존재하는데, 이를 무엇이라고 하는가?",
+                    options: ["외부 은하", "성운", "우리은하"],
+                    answer: 0,
+                    explain: "우리은하 밖에 존재하는 수많은 다른 은하들을 '외부 은하'라고 합니다."
+                },
+                {
+                    q: "2. 우주의 외부 은하들이 서로 멀어지는 까닭은 무엇인가?",
+                    options: ["은하가 스스로 회전해서", "우주 공간이 팽창하기 때문", "중력이 사라졌기 때문"],
+                    answer: 1,
+                    explain: "우주 공간 자체가 특별한 중심 없이 모든 방향으로 팽창하고 있기 때문에 은하 사이 거리가 멀어집니다."
+                },
+                {
+                    q: "3. 우주에 관한 정보를 얻기 위해 천체 망원경, 탐사선 등을 이용해 우주를 관측·조사하는 활동은?",
+                    options: ["우주 팽창", "우주 탐사", "대폭발"],
+                    answer: 1,
+                    explain: "천체 망원경, 우주 탐사선 등을 이용해 우주를 관측하고 조사하는 활동을 '우주 탐사'라고 합니다."
+                },
+                {
+                    q: "4. 우리나라는 발사체 나로호·누리호 발사 성공과 함께 (  ) 탐사선인 '다누리' 발사에 성공했다.",
+                    options: ["화성", "금성", "달"],
+                    answer: 2,
+                    explain: "2022년 우리나라 첫 달 탐사선 '다누리'가 달 궤도 진입에 성공하여 세계 7번째 달 탐사 국가가 되었습니다."
+                }
+            ];
+
+            const score = questions.reduce((acc, item, idx) => acc + (quizAnswers[idx] === item.answer ? 1 : 0), 0);
+
+            return `
+            <div class="slide-enter space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold">
+                        10장 / 10장 • 스스로 확인하기 퀴즈 & 배운 내용 정리
+                    </span>
+                    <span class="text-xs text-slate-400">교과서 285쪽, 289쪽</span>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-white">
+                        🏆 마무리 확인 문제 (4문항)
+                    </h2>
+                    ${quizSubmitted ? `
+                        <div class="px-4 py-1.5 rounded-full bg-amber-400 text-slate-950 font-black text-sm">
+                            내 점수: ${score} / 4점 (${score === 4 ? '만점! 우주 박사님 🌟' : '잘했어요! 해설을 확인해보세요'})
+                        </div>
+                    ` : ''}
+                </div>
+
+                <!-- 4문항 그리드 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    ${questions.map((item, qIdx) => `
+                        <div class="bg-slate-800/80 border border-slate-700 rounded-2xl p-4 space-y-2.5">
+                            <p class="text-xs sm:text-sm font-bold text-white leading-snug">${item.q}</p>
+                            <div class="grid grid-cols-3 gap-2">
+                                ${item.options.map((opt, oIdx) => {
+                                    let btnStyle = "bg-slate-900 border-slate-700 text-slate-300 hover:border-sky-400";
+                                    if (quizSubmitted) {
+                                        if (oIdx === item.answer) btnStyle = "bg-emerald-600 border-emerald-300 text-white font-extrabold";
+                                        else if (quizAnswers[qIdx] === oIdx) btnStyle = "bg-rose-600/80 border-rose-300 text-white";
+                                    } else if (quizAnswers[qIdx] === oIdx) {
+                                        btnStyle = "bg-indigo-600 border-sky-300 text-white font-bold";
+                                    }
+                                    return `
+                                    <button onclick="selectQuizOption(${qIdx}, ${oIdx})"
+                                        class="py-2 px-2 rounded-xl border text-xs transition ${btnStyle}">
+                                        ${opt}
+                                    </button>`;
+                                }).join('')}
+                            </div>
+                            ${quizSubmitted ? `
+                                <p class="text-[11px] text-emerald-300 bg-emerald-950/50 px-2.5 py-1.5 rounded-lg">
+                                    💡 ${item.explain}
+                                </p>
+                            ` : ''}
+                        </div>
+                    `).join('')}
+                </div>
+
+                <!-- 채점 및 처음부터 다시하기 버튼 -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <button onclick="goToSlide(2)" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-bold text-sky-300">
+                        🎈 풍선 시뮬레이터 다시 해보기 (3장)
+                    </button>
+                    <div class="flex items-center gap-2 ml-auto">
+                        ${quizSubmitted ? `
+                            <button onclick="resetQuiz()" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs sm:text-sm">
+                                🔄 퀴즈 다시 풀기
+                            </button>
+                        ` : `
+                            <button onclick="submitQuiz()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-sm shadow-lg">
+                                ✅ 정답 확인 및 채점하기
+                            </button>
+                        `}
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function selectQuizOption(qIdx, oIdx) {
+            if (quizSubmitted) return;
+            quizAnswers[qIdx] = oIdx;
+            renderApp();
+        }
+
+        function submitQuiz() {
+            if (quizAnswers.includes(null)) {
+                showToast("4문항을 모두 선택한 뒤 채점 버튼을 눌러주세요!");
+                return;
+            }
+            quizSubmitted = true;
+            renderApp();
+            showToast("채점이 완료되었습니다! 결과를 확인해 보세요.");
+        }
+
+        function resetQuiz() {
+            quizAnswers = [null, null, null, null];
+            quizSubmitted = false;
+            renderApp();
+        }
+
+        // ==========================================
+        // 4. 메인 렌더링 컨트롤러
+        // ==========================================
+        function renderApp() {
+            const contentEl = document.getElementById('slide-content');
+            const badgeEl = document.getElementById('page-badge');
+            const progressEl = document.getElementById('progress-bar');
+            const subtitleEl = document.getElementById('footer-subtitle');
+            const btnPrev = document.getElementById('btn-prev');
+            const btnNext = document.getElementById('btn-next');
+            const dotsEl = document.getElementById('header-dots');
+
+            // 슬라이드별 함수 매핑
+            const renderers = [
+                renderSlide1, renderSlide2, renderSlide3, renderSlide4, renderSlide5,
+                renderSlide6, renderSlide7, renderSlide8, renderSlide9, renderSlide10
+            ];
+
+            contentEl.innerHTML = renderers[currentSlide]();
+
+            // 상/하단 UI 업데이트
+            badgeEl.textContent = `${currentSlide + 1} / 10`;
+            progressEl.style.width = `${((currentSlide + 1) / 10) * 100}%`;
+            subtitleEl.textContent = slideMeta[currentSlide].title;
+
+            btnPrev.disabled = currentSlide === 0;
+            btnNext.disabled = currentSlide === 9;
+
+            // 상단 도트 인디케이터 업데이트
+            dotsEl.innerHTML = slideMeta.map((_, idx) => `
+                <button onclick="goToSlide(${idx})" title="${idx + 1}장 이동"
+                    class="h-2.5 rounded-full transition-all ${
+                        idx === currentSlide ? 'w-7 bg-sky-400' : 'w-2.5 bg-slate-600 hover:bg-slate-400'
+                    }"></button>
+            `).join('');
+        }
+
+        // 초기 실행
+        window.onload = function () {
+            renderApp();
+        };
+    </script>
+</body>
+</html>
